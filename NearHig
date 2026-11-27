@@ -1,1 +1,49 @@
-_G.FullStopQuck=function()local orig,conns,enabled={},{},true local function inMyPlot(inst)local n=inst and inst.Parent for _=1,10 do if not n then return false end if n:IsA("Model")and n.Parent and n.Parent.Name=="Plots"then local yb=n:FindFirstChild("PlotSign")and n.PlotSign:FindFirstChild("YourBase")return yb~=nil and yb.Enabled==true end n=n.Parent end return false end local function apply(d)if not(enabled and d and d.Parent and d:IsA("ProximityPrompt")and inMyPlot(d))then return end orig[d]=orig[d]or d.HoldDuration pcall(function()d.HoldDuration=0.1 end)conns[d]=conns[d]or d:GetPropertyChangedSignal("HoldDuration"):Connect(function()if enabled and d.HoldDuration~=0.1 then pcall(function()d.HoldDuration=0.1 end)end end)end local root=workspace:FindFirstChild("Plots")or workspace task.spawn(function()for _,d in ipairs(root:GetDescendants())do if not enabled then return end apply(d)end end)root.DescendantAdded:Connect(function(d)if enabled then task.defer(apply,d)end end)end _G.FullStopQuck()
+_G.FullStopQuck = function()
+    local orig, conns, enabled = {}, {}, true
+
+    local function notify()
+        pcall(function()
+            game:GetService("StarterGui"):SetCore("SendNotification", {
+                Title = "Instant Grab",
+                Text = "Instant Grab your Own brainrot",
+                Duration = 3,
+            })
+        end)
+    end
+
+    local function inMyPlot(inst)
+        local n = inst and inst.Parent
+        for _ = 1, 10 do
+            if not n then return false end
+            if n:IsA("Model") and n.Parent and n.Parent.Name == "Plots" then
+                local yb = n:FindFirstChild("PlotSign") and n.PlotSign:FindFirstChild("YourBase")
+                return yb ~= nil and yb.Enabled == true
+            end
+            n = n.Parent
+        end
+        return false
+    end
+
+    local function apply(d)
+        if not (enabled and d and d.Parent and d:IsA("ProximityPrompt") and inMyPlot(d)) then return end
+        if orig[d] == nil then
+            orig[d] = d.HoldDuration
+            notify()
+        end
+        pcall(function() d.HoldDuration = 0.1 end)
+        conns[d] = conns[d] or d:GetPropertyChangedSignal("HoldDuration"):Connect(function()
+            if enabled and d.HoldDuration ~= 0.1 then pcall(function() d.HoldDuration = 0.1 end) end
+        end)
+    end
+
+    local root = workspace:FindFirstChild("Plots") or workspace
+    task.spawn(function()
+        for _, d in ipairs(root:GetDescendants()) do
+            if not enabled then return end
+            apply(d)
+        end
+    end)
+    root.DescendantAdded:Connect(function(d) if enabled then task.defer(apply, d) end end)
+end
+
+_G.FullStopQuck()
