@@ -1,5 +1,5 @@
 _G.FullStopQuck = function()
-    local orig, conns, enabled = {}, {}, true
+    local orig, conns, enabled, notified = {}, {}, true, false
 
     local function notify()
         pcall(function()
@@ -26,10 +26,11 @@ _G.FullStopQuck = function()
 
     local function apply(d)
         if not (enabled and d and d.Parent and d:IsA("ProximityPrompt") and inMyPlot(d)) then return end
-        if orig[d] == nil then
-            orig[d] = d.HoldDuration
+        if not notified then
+            notified = true
             notify()
         end
+        orig[d] = orig[d] or d.HoldDuration
         pcall(function() d.HoldDuration = 0.1 end)
         conns[d] = conns[d] or d:GetPropertyChangedSignal("HoldDuration"):Connect(function()
             if enabled and d.HoldDuration ~= 0.1 then pcall(function() d.HoldDuration = 0.1 end) end
